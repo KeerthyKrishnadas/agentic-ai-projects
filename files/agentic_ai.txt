@@ -1,0 +1,79 @@
+**Agentic AI** is an AI system that can **plan, make decisions, and take actions on its own to achieve a goal**, instead of just answering questions.
+
+### Simple Definition
+
+A traditional AI responds to a prompt.
+
+An **Agentic AI**:
+
+1. Understands a goal.
+2. Breaks it into smaller tasks.
+3. Decides what to do next.
+4. Uses tools if needed.
+5. Checks the results.
+6. Continues until the goal is completed.
+
+### Example
+
+#### Traditional AI
+
+**User:** "How do I book a flight to Delhi?"
+
+**AI:** Gives instructions on how to book a flight.
+
+#### Agentic AI
+
+**User:** "Book the cheapest flight to Delhi for next Friday."
+
+**AI Agent:**
+
+* Searches flights
+* Compares prices
+* Selects the best option
+* Fills booking details (with permission)
+* Completes the booking
+
+### Key Characteristics
+
+* **Goal-oriented** – Works toward a specific objective.
+* **Planning** – Creates a sequence of steps.
+* **Reasoning** – Chooses the best action.
+* **Tool usage** – Can use search engines, databases, APIs, calculators, etc.
+* **Memory** – Remembers previous actions and results.
+* **Autonomy** – Requires less human intervention.
+
+### Architecture of an AI Agent
+
+```
+Goal
+  ↓
+Reasoning/Planning
+  ↓
+Choose Action
+  ↓
+Use Tools
+  ↓
+Observe Result
+  ↓
+Repeat until Goal is achieved
+```
+
+### Real-World Examples
+
+* Personal assistants that schedule meetings and send emails.
+* Customer support agents that resolve tickets automatically.
+* Coding agents that write, test, and debug code.
+* Research agents that search the web and prepare reports.
+
+### Agentic AI vs Generative AI
+
+| Generative AI                         | Agentic AI                                             |
+| ------------------------------------- | ------------------------------------------------------ |
+| Generates content                     | Takes actions                                          |
+| One response at a time                | Multi-step workflow                                    |
+| Waits for instructions                | Can decide next steps                                  |
+| Example: ChatGPT answering a question | AI agent booking tickets, writing code, and testing it |
+
+### In One Line
+
+**Agentic AI is AI that acts like an intelligent assistant with a goal—it can think, plan, use tools, and perform multiple actions to complete a task.**

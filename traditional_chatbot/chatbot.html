@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Traditional Chatbot - Classroom Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: #1a1a2e;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            width: 480px;
+            max-width: 100%;
+            background: #16213e;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #0f3460, #1a1a2e);
+            padding: 20px 24px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .header h1 {
+            color: #e94560;
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .header .subtitle {
+            color: #8899aa;
+            font-size: 12px;
+            margin-top: 4px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .header .badge {
+            display: inline-block;
+            background: #e94560;
+            color: white;
+            font-size: 10px;
+            padding: 2px 10px;
+            border-radius: 10px;
+            margin-top: 6px;
+            font-weight: 600;
+        }
+
+        /* Chat Messages */
+        .chat-area {
+            height: 480px;
+            overflow-y: auto;
+            padding: 20px;
+            background: #0f3460;
+            scroll-behavior: smooth;
+        }
+
+        .chat-area::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .chat-area::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .chat-area::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 3px;
+        }
+
+        .message {
+            margin-bottom: 16px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .message.user {
+            align-items: flex-end;
+        }
+
+        .message.bot {
+            align-items: flex-start;
+        }
+
+        .message .bubble {
+            max-width: 85%;
+            padding: 12px 16px;
+            border-radius: 16px;
+            font-size: 14px;
+            line-height: 1.5;
+            word-wrap: break-word;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.user .bubble {
+            background: linear-gradient(135deg, #e94560, #c23152);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message.bot .bubble {
+            background: rgba(255, 255, 255, 0.08);
+            color: #e0e0e0;
+            border-bottom-left-radius: 4px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .message .time {
+            font-size: 10px;
+            color: rgba(255, 255, 255, 0.3);
+            margin-top: 4px;
+            padding: 0 4px;
+        }
+
+        /* Typing indicator */
+        .typing {
+            display: none;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+
+        .typing .dots {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 12px 18px;
+            border-radius: 16px;
+            border-bottom-left-radius: 4px;
+            display: flex;
+            gap: 4px;
+            align-items: center;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .typing .dots span {
+            width: 8px;
+            height: 8px;
+            background: #8899aa;
+            border-radius: 50%;
+            animation: blink 1.4s infinite both;
+        }
+
+        .typing .dots span:nth-child(2) { animation-delay: 0.2s; }
+        .typing .dots span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes blink {
+            0%, 80%, 100% { opacity: 0.3; transform: scale(0.8); }
+            40%           { opacity: 1;   transform: scale(1);   }
+        }
+
+        /* Input area */
+        .input-area {
+            display: flex;
+            padding: 16px;
+            background: #1a1a2e;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            gap: 10px;
+        }
+
+        .input-area input {
+            flex: 1;
+            padding: 12px 18px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 25px;
+            background: rgba(255, 255, 255, 0.05);
+            color: #e0e0e0;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .input-area input::placeholder {
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        .input-area input:focus {
+            border-color: #e94560;
+        }
+
+        .input-area button {
+            width: 48px;
+            height: 48px;
+            border: none;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #e94560, #c23152);
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .input-area button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 20px rgba(233, 69, 96, 0.4);
+        }
+
+        .input-area button:active {
+            transform: scale(0.95);
+        }
+
+        /* Footer hint */
+        .footer-hint {
+            padding: 8px 20px;
+            background: #1a1a2e;
+            border-top: 1px solid rgba(255, 255, 255, 0.03);
+            text-align: center;
+        }
+
+        .footer-hint span {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.2);
+        }
+
+        .footer-hint .hint-keywords {
+            color: rgba(255, 255, 255, 0.35);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🤖 Traditional Bot</h1>
+            <div class="subtitle">Rule-Based • Pattern Matching • No AI</div>
+            <div class="badge">DEMO</div>
+        </div>
+
+        <!-- Chat messages -->
+        <div class="chat-area" id="chatArea"></div>
+
+        <!-- Typing indicator -->
+        <div class="typing" id="typingIndicator">
+            <div class="dots">
+                <span></span><span></span><span></span>
+            </div>
+        </div>
+
+        <!-- Input -->
+        <div class="input-area">
+            <input
+                type="text"
+                id="userInput"
+                placeholder="Type a message..."
+                autofocus
+            />
+            <button id="sendBtn" title="Send">➤</button>
+        </div>
+
+        <!-- Footer hint -->
+        <div class="footer-hint">
+            <span>Try: </span>
+            <span class="hint-keywords">hello, name, weather, time, bye, help, joke, hobby, food</span>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ---- DOM references ----
+            const chatArea    = document.getElementById('chatArea');
+            const userInput   = document.getElementById('userInput');
+            const sendBtn     = document.getElementById('sendBtn');
+            const typing      = document.getElementById('typingIndicator');
+
+            // ---- Knowledge base ----
+            const knowledge = {
+                name:        "I'm Botty, a traditional rule-based chatbot! I was created to demonstrate how chatbots worked before AI.",
+                creator:     "I was built by the instructor to show how keyword-matching chatbots work. No AI, no machine learning — just if-else logic!",
+                hello:       "Hello! 👋 How can I help you today? Try asking me about my name, the weather, the time, or tell me a joke!",
+                hi:          "Hi there! 😊 What's on your mind?",
+                howareyou:   "I'm doing great, thanks for asking! I'm just a bunch of if-else statements running in a browser. What about you?",
+                weather:     "I don't have access to real weather data, but I can tell you it's always sunny in the world of traditional chatbots! ☀️",
+                time:        `The current time on your system is ${new Date().toLocaleTimeString()}.`,
+                date:        `Today's date is ${new Date().toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}.`,
+                bye:         "Goodbye! 👋 It was nice chatting with you. Come back anytime!",
+                thanks:      "You're welcome! 😊 Happy to help.",
+                joke:        "Why did the traditional chatbot cross the road?\n\nBecause it was programmed to! 🐔",
+                hobby:       "My only hobby is waiting for user input! I sit here, check your words against my rules, and respond. Simple life!",
+                food:        "I don't eat, but if I did, I'd probably consume lots of data — JSON files, string patterns, and maybe some regex cookies 🍪",
+                music:       "I can't listen to music, but I hear classical if-else statements compose beautiful symphonies! 🎵",
+                help:        `Here's what I can respond to:\n\n` +
+                             `🙋 hello / hi / hey\n` +
+                             `📛 your name\n` +
+                             `🌤️  weather\n` +
+                             `🕐 time / date\n` +
+                             `😂 tell me a joke\n` +
+                             `🎵 music / song\n` +
+                             `🍕 food / eat\n` +
+                             `🏓 hobby\n` +
+                             `👋 bye / goodbye\n` +
+                             `❤️  love / like\n\n` +
+                             `Try any of these keywords!`
+            };
+
+            // ---- Rule definitions (order matters: more specific first) ----
+            const rules = [
+                // Pattern        → response key
+                [ /\b(your name|who are you|call you)\b/i,   'name'    ],
+                [ /\b(who created|made you|your creator)\b/i, 'creator' ],
+                [ /\b(how are you|how do you do|how's it going)\b/i, 'howareyou' ],
+                [ /\b(weather|rain|sunny|temperature)\b/i,    'weather' ],
+                [ /\b(current time|what time|time now)\b/i,   'time'    ],
+                [ /\b(today'?s date|what date|date today)\b/i, 'date'    ],
+                [ /\b(bye|goodbye|see you|cya|exit)\b/i,      'bye'     ],
+                [ /\b(thanks|thank you|thx)\b/i,              'thanks'  ],
+                [ /\b(joke|laugh|funny|tell me a joke)\b/i,   'joke'    ],
+                [ /\b(hobby|hobbies|free time|do for fun)\b/i,'hobby'   ],
+                [ /\b(food|eat|hungry|recipe|pizza)\b/i,      'food'    ],
+                [ /\b(music|song|sing|playlist)\b/i,          'music'   ],
+                [ /\b(help|what can you do|options|commands)\b/i, 'help'   ],
+                [ /\b(i love you|i like you|love)\b/i,        'love'    ],
+                [ /\b(hello|hi|hey|hola|sup)\b/i,             'hello'   ],
+            ];
+
+            // ---- Extra response for love ----
+            knowledge.love = "Aww, that's sweet! ❤️ I like you too — you're my favorite user! (See, I'm just following Rule #15)";
+
+            // ---- Fallback responses ----
+            const fallbacks = [
+                "I'm not sure I understand. Try asking me something simple like 'hello' or 'help'!",
+                "Hmm, I don't have a rule for that. Traditional chatbots can only match predefined keywords.",
+                "Sorry, I didn't get that. I'm just a rule-based bot — I only understand specific patterns.",
+                "🤔 I don't know how to respond to that. My programming only covers certain keywords. Type 'help' to see them.",
+                "I'm a simple bot with limited understanding. Try rephrasing or type 'help' for ideas!"
+            ];
+
+            // ---- Utility: timestamp ----
+            function getTimestamp() {
+                return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            }
+
+            // ---- Add a message bubble ----
+            function addMessage(text, sender) {
+                const div = document.createElement('div');
+                div.className = `message ${sender}`;
+
+                const bubble = document.createElement('div');
+                bubble.className = 'bubble';
+                // Support newlines in joke etc.
+                bubble.textContent = text;
+                // For multiline responses, preserve line breaks
+                if (text.includes('\n')) {
+                    bubble.style.whiteSpace = 'pre-line';
+                }
+
+                const time = document.createElement('div');
+                time.className = 'time';
+                time.textContent = getTimestamp();
+
+                div.appendChild(bubble);
+                div.appendChild(time);
+                chatArea.appendChild(div);
+                chatArea.scrollTop = chatArea.scrollHeight;
+            }
+
+            // ---- Get bot response (rule-based engine) ----
+            function getBotResponse(input) {
+                const trimmed = input.trim();
+                if (!trimmed) return null;
+
+                // Check each rule in order
+                for (const [pattern, key] of rules) {
+                    if (pattern.test(trimmed)) {
+                        return knowledge[key];
+                    }
+                }
+
+                // No rule matched → pick a random fallback
+                return fallbacks[Math.floor(Math.random() * fallbacks.length)];
+            }
+
+            // ---- Show typing indicator ----
+            function showTyping(show) {
+                typing.style.display = show ? 'flex' : 'none';
+                if (show) chatArea.scrollTop = chatArea.scrollHeight;
+            }
+
+            // ---- Handle user message ----
+            function handleSend() {
+                const text = userInput.value.trim();
+                if (!text) return;
+
+                // 1. Show user message
+                addMessage(text, 'user');
+                userInput.value = '';
+                userInput.focus();
+
+                // 2. Show typing indicator
+                showTyping(true);
+
+                // 3. Simulate a short "thinking" delay (more realistic)
+                const delay = 400 + Math.random() * 600; // 400–1000ms
+
+                setTimeout(() => {
+                    showTyping(false);
+
+                    // 4. Get & show bot response
+                    const response = getBotResponse(text);
+                    if (response) {
+                        addMessage(response, 'bot');
+                    }
+                }, delay);
+            }
+
+            // ---- Event listeners ----
+            sendBtn.addEventListener('click', handleSend);
+
+            userInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleSend();
+                }
+            });
+
+            // ---- Welcome message on load ----
+            addMessage(
+                "Hello! I'm a **traditional chatbot**. I respond using pre-defined rules and keyword matching.\n\n" +
+                "Type something like 'hello', 'your name', 'weather', 'joke', or 'help' to see how I work!",
+                'bot'
+            );
+        })();
+    </script>
+</body>
+</html>
